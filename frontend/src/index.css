@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-water: var(--water);
+    --color-on-water: var(--on-water);
+    --color-sand: var(--sand);
+    --color-sand-strong: var(--sand-strong);
+    --color-soil: var(--soil);
+    --color-plant: var(--plant);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Ranglar ma'noga ega: ko'k = suv va namlik, sariq = qum va quruqlik, yashil = o'simlik */
+:root, .light {
+    --background: #f4f9ff;
+    --foreground: #0a1b3d;
+    --card: #ffffff;
+    --card-foreground: #0a1b3d;
+    --popover: #ffffff;
+    --popover-foreground: #0a1b3d;
+    --primary: #0a6cff;
+    --primary-foreground: #ffffff;
+    --secondary: #e6f0fc;
+    --secondary-foreground: #0a1b3d;
+    --muted: #e6f0fc;
+    --muted-foreground: #4a5c7d;
+    --accent: #d9e9ff;
+    --accent-foreground: #0a1b3d;
+    --destructive: #c93a2b;
+    --border: rgb(10 27 61 / 14%);
+    --input: rgb(10 27 61 / 24%);
+    --ring: rgb(10 108 255 / 55%);
+    --water: #0a6cff;
+    --on-water: #ffffff;
+    --sand: #ffc61a;
+    --sand-strong: #d98e00;
+    --soil: #ffe9a8;
+    --plant: #0e8a43;
+    --chart-1: #0a6cff;
+    --chart-2: #d98e00;
+    --chart-3: #0e8a43;
+    --chart-4: #7a8599;
+    --chart-5: #c9d1df;
+    --radius: 0.375rem;
+    --sidebar: #f4f9ff;
+    --sidebar-foreground: #0a1b3d;
+    --sidebar-primary: #0a6cff;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #d9e9ff;
+    --sidebar-accent-foreground: #0b1220;
+    --sidebar-border: rgb(11 18 32 / 14%);
+    --sidebar-ring: rgb(27 92 242 / 55%);
+}
+
+.dark {
+    --background: #0a1628;
+    --foreground: #eaf3ff;
+    --card: #0f2038;
+    --card-foreground: #eaf3ff;
+    --popover: #13294a;
+    --popover-foreground: #eaf3ff;
+    --primary: #3d9bff;
+    --primary-foreground: #041430;
+    --secondary: #14294a;
+    --secondary-foreground: #eaf3ff;
+    --muted: #14294a;
+    --muted-foreground: #9db3d3;
+    --accent: #1a3560;
+    --accent-foreground: #eaf3ff;
+    --destructive: #ef6a5b;
+    --border: rgb(180 210 255 / 17%);
+    --input: rgb(180 210 255 / 27%);
+    --ring: rgb(61 155 255 / 60%);
+    --water: #3d9bff;
+    --on-water: #041430;
+    --sand: #ffd23f;
+    --sand-strong: #ffd23f;
+    --soil: #3a3010;
+    --plant: #34d27b;
+    --chart-1: #3d9bff;
+    --chart-2: #ffd23f;
+    --chart-3: #34d27b;
+    --chart-4: #7a8599;
+    --chart-5: #2a3550;
+    --sidebar: #0a1628;
+    --sidebar-foreground: #eaf3ff;
+    --sidebar-primary: #3d9bff;
+    --sidebar-primary-foreground: #04102e;
+    --sidebar-accent: #1a3560;
+    --sidebar-accent-foreground: #eef2f8;
+    --sidebar-border: rgb(238 242 248 / 16%);
+    --sidebar-ring: rgb(77 134 255 / 60%);
+}
+
+/* Landing'dagi "chuqur suv" bo'limi: har ikkala temada ham to'q ko'k. Teskari aylanmaydi. */
+.deep {
+    --background: #0a3aa6;
+    --foreground: #ffffff;
+    --card: #0a3aa6;
+    --card-foreground: #ffffff;
+    --popover: #0d46c4;
+    --popover-foreground: #ffffff;
+    --primary: #f5c842;
+    --primary-foreground: #0b1220;
+    --secondary: rgb(255 255 255 / 9%);
+    --muted: rgb(255 255 255 / 9%);
+    --muted-foreground: rgb(255 255 255 / 70%);
+    --accent: rgb(255 255 255 / 12%);
+    --accent-foreground: #ffffff;
+    --border: rgb(255 255 255 / 22%);
+    --input: rgb(255 255 255 / 30%);
+    --ring: rgb(245 200 66 / 70%);
+    --water: #7fb4ff;
+    --on-water: #07173a;
+    --sand: #f5c842;
+    --sand-strong: #f5c842;
+    --soil: #8a6a14;
+    --plant: #5ee0a0;
+    background-color: var(--background);
+    color: var(--foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* --- Sxema animatsiyalari: faqat nasos ishlaganda ishlatiladi --- */
+@keyframes flow {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes drip {
+  0% { background-position-y: 0; }
+  100% { background-position-y: 28px; }
+}
+.pipe { fill: none; stroke: var(--foreground); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pipe-flow { stroke: var(--water); }
+.pipe-idle { opacity: 0.22; }
+.pipe-flow { stroke-width: 3px; stroke-dasharray: 6 6; animation: flow 0.7s linear infinite; }
+.drip-layer {
+  background-image: radial-gradient(circle at 50% 4px, var(--background) 0 2px, transparent 2.5px);
+  background-size: 14px 28px;
+  animation: drip 0.9s linear infinite;
+}
+.numeral { font-variation-settings: 'wdth' 100, 'opsz' 96; font-weight: 300; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.headline { font-variation-settings: 'wdth' 90, 'opsz' 96; font-weight: 500; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .pipe-flow, .drip-layer { animation: none; }
+}
+.drip-layer-dark {
+  background-image: radial-gradient(circle at 50% 4px, var(--water) 0 2.5px, transparent 3px);
+  background-size: 18px 32px;
+  animation: drip 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drip-layer-dark { animation: none; }
+}
+
+/* --- Landing: kirish ekranidagi Orol konturlari (qisqargan dengiz) --- */
+@keyframes shrink-in {
+  from { transform: scale(1.35); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.contour { transform-origin: 62% 55%; animation: shrink-in 2.4s cubic-bezier(.2,.7,.2,1) both; }
+.contour:nth-child(2) { animation-delay: .15s; }
+.contour:nth-child(3) { animation-delay: .3s; }
+.contour:nth-child(4) { animation-delay: .45s; }
+@media (prefers-reduced-motion: reduce) {
+  .contour { animation: none; }
+}
+
+/* Landing bo'limlari uchun jonli fon ohanglari (matn rangi o'zgarmaydi) */
+.tone-sky  { --background: #dcedff; --muted: #c6defa; }
+.tone-sand { --background: #fff1c4; --muted: #ffe6a0; --soil: #ffd96a; }
+.tone-leaf { --background: #dcf4e4; --muted: #c4ebd1; }
+.dark .tone-sky  { --background: #0c3066; --muted: #164082; }
+.dark .tone-sand { --background: #2a2410; --muted: #3a3216; }
+.dark .tone-leaf { --background: #0a3d2e; --muted: #11503c; }
+.tone-sky, .tone-sand, .tone-leaf { background-color: var(--background); }
+.hero-bg {
+  background:
+    radial-gradient(60rem 32rem at 85% 30%, rgb(10 108 255 / 0.16), transparent 70%),
+    radial-gradient(40rem 24rem at 5% 95%, rgb(255 198 26 / 0.22), transparent 70%);
+}
+.dark .hero-bg {
+  background:
+    radial-gradient(60rem 32rem at 85% 30%, rgb(61 155 255 / 0.22), transparent 70%),
+    radial-gradient(40rem 24rem at 5% 95%, rgb(255 210 63 / 0.10), transparent 70%);
+}
+
+/* Namlik chekkasi: nasos ishlaganda sekin to'lqinlanadi (suv tuproqqa singayotgandek) */
+@keyframes soak {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  50% { transform: translateX(10px); opacity: 0.7; }
+}
+.soak-edge { animation: soak 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .soak-edge { animation: none; }
+}

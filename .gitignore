@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+.pio/
+iot/include/secrets.h
+.DS_Store
+
+backend/static/
