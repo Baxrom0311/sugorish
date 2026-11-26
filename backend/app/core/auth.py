@@ -6,7 +6,7 @@ import hmac
 import secrets
 import time
 
-from fastapi import Depends, HTTPException, Request, WebSocket
+from fastapi import Depends, HTTPException, Request
 
 from app.core.config import settings
 
@@ -55,10 +55,6 @@ def rate_limited(ip: str, limit: int = 8, window: int = 60) -> bool:
 def require_user(request: Request) -> None:
     if not valid_token(request.cookies.get(COOKIE)):
         raise HTTPException(401, "Kirish talab qilinadi")
-
-
-def ws_allowed(ws: WebSocket) -> bool:
-    return valid_token(ws.cookies.get(COOKIE))
 
 
 UserDep = Depends(require_user)

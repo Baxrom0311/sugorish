@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Column
+from sqlalchemy import JSON, Column, Index
 from sqlmodel import Field, SQLModel
 
 
@@ -38,6 +38,8 @@ class Reading(SQLModel, table=True):
     level_high: bool | None = None
     rssi: int | None = None
 
+    __table_args__ = (Index("ix_reading_device_ts", "device_id", "ts"),)
+
 
 class ZoneReading(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
@@ -47,3 +49,5 @@ class ZoneReading(SQLModel, table=True):
     moisture: float | None = None
     raw: int | None = None
     pump_on: bool = False
+
+    __table_args__ = (Index("ix_zonereading_device_ts", "device_id", "ts"),)

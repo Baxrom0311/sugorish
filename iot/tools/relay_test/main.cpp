@@ -12,7 +12,7 @@
 // --- Sozlama ---
 static const uint8_t RELAY_PINS[] = {33, 25, 26, 27};  // IN1..IN4
 #define RELAY_ACTIVE_LOW 1  // ko'p modullarda IN=LOW bo'lsa rele yonadi
-#define BLINK_MS 5000       // avto rejimda har bir holat (yoqiq / o'chiq) davomiyligi, ms
+#define BLINK_MS 8000       // avto rejimda har bir holat (yoqiq / o'chiq) davomiyligi, ms
 // ---------------
 
 static const uint8_t N = sizeof(RELAY_PINS);
@@ -74,11 +74,25 @@ void setup() {
   show();
 }
 
+// Diagnostika: har BLINK_MS da pin holati 3 xil bo'lib aylanadi. LCD 4-qatorida qaysi holat ko'rsatiladi.
+//   HIGH (3,3 V) -> LOW (0 V) -> BO'SH (INPUT, ulanmagan)
+// Har holatda relelar yonganmi yoki o'chganmi, shuni kuzating.
 void autoStep() {
   static uint32_t last = 0;
-  if (millis() - last < BLINK_MS) return;
+  static uint8_t phase = 2;
+  if (millis() - last < BLINK_MS && last) return;
   last = millis();
-  for (uint8_t i = 0; i < N; i++) setRelay(i, !state[i]);  // hammasini almashtiradi
+  phase = (phase + 1) % 3;
+  const char* names[3] = {"HIGH 3.3V", "LOW  0V", "BOSH(INPUT)"};
+  for (uint8_t i = 0; i < N; i++) {
+    if (phase == 2) pinMode(RELAY_PINS[i], INPUT);
+    else { digitalWrite(RELAY_PINS[i], phase == 0 ? HIGH : LOW); pinMode(RELAY_PINS[i], OUTPUT); }
+  }
+  Serial.printf("[tashxis] pinlar: %s\n", names[phase]);
+  lcdLine(0, "RELE TASHXISI");
+  lcdLine(1, "Pinlar holati:");
+  lcdLine(2, names[phase]);
+  lcdLine(3, "yoqiq/o'chiq?");
 }
 
 void loop() {

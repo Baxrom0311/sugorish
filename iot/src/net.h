@@ -111,13 +111,17 @@ inline void onEvent(WStype_t type, uint8_t* payload, size_t length) {
       break;
     }
     case WStype_DISCONNECTED:
-      if (connected) Serial.println("[ws] uzildi");
+      Serial.printf("[ws] uzildi (heap %u, eng kam %u)\n", ESP.getFreeHeap(), ESP.getMinFreeHeap());
       connected = false;
       break;
     case WStype_TEXT:
       onText(payload, length);
       break;
+    case WStype_ERROR:
+      Serial.printf("[ws] XATO: %.*s\n", (int)length, payload ? (const char*)payload : "");
+      break;
     default:
+      Serial.printf("[ws] hodisa turi %d\n", (int)type);
       break;
   }
 }

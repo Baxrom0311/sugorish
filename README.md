@@ -11,14 +11,14 @@ real vaqtda kuzatish va boshqarish mumkin.
                  └──────────────┬──────────────────────┘
                         WebSocket (wss)
                                 │
-              FastAPI backend (backend/) ──── Postgres
+              FastAPI backend (backend/) ──── SQLite / Postgres
                                 │ WebSocket
                          React panel (frontend/)
 ```
 
 | Papka | Stack |
 |---|---|
-| `backend/` | Python, FastAPI, SQLModel (Postgres / SQLite), uv |
+| `backend/` | Python, FastAPI, SQLModel (SQLite; xohlasangiz Postgres), uv |
 | `frontend/` | React, Vite, TypeScript, Tailwind, shadcn/ui (faqat oq-qora, light/dark) |
 | `iot/` | PlatformIO, ESP32 (Arduino), WiFiManager, WebSocket |
 
@@ -45,6 +45,7 @@ Birinchi yoqilganda (yoki WiFi topilmasa) qurilma **`Sugorish-Setup`** WiFi tarm
 Telefon/kompyuterdan ulaning → `192.168.4.1` → WiFi'ni tanlang, **server domeni** (`xxx.code.run`),
 port (**443** = https/wss, lokal uchun `8000` = oddiy ws) va **qurilma tokenini** kiriting. LCD'da ham yo'riqnoma chiqadi.
 - WiFi sozlamasini o'chirish: **BOOT** tugmasini 5 soniya bosib turing.
+- Rele teskari ishlasa: barcha nasoslar o'chiq paytda **BOOT** ni 2–4 soniya bosib qo'yib yuboring (qutb almashadi, LCD'da ko'rinadi). Qisqa bosish hech narsa qilmaydi.
 - Sug'orish mantig'i WiFi'siz ham ishlaydi; WiFi uzilsa o'zi qayta ulanadi, qotib qolsa watchdog qayta ishga tushiradi.
 - Qurilma sinovlari: `pio run -e lcd_test|relay_test|sensor_test -t upload` (`iot/tools/`).
 

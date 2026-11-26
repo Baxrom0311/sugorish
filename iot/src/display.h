@@ -34,6 +34,18 @@ inline void line(uint8_t row, String s) {
   lcd->print(s);
 }
 
+// Rele/nasos kommutatsiyasi I2C'ga halaqit berib ekranni buzishi mumkin: keshni tozalab hamma qatorni qayta yozamiz
+inline void refresh() { for (auto& x : shown) x = ""; }
+
+// To'liq qayta ishga tushirish (I2C sinxronligi yo'qolganda). ~1 s davom etadi, shuning uchun kamdan-kam chaqiriladi.
+inline void reinit() {
+  if (!lcd) return;
+  lcd->init();
+  lcd->backlight();
+  lcd->clear();
+  refresh();
+}
+
 inline void lines(const String& a, const String& b = "", const String& c = "", const String& d = "") {
   line(0, a); line(1, b); line(2, c); line(3, d);
 }

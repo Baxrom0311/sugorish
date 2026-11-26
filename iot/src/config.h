@@ -27,3 +27,5 @@ static const uint8_t SOIL_PINS[] = {34, 35, 32};       // ADC1, 3.3V
 #define WS_RECONNECT_MS 2000
 #define WS_HEARTBEAT_MS 15000
 #define RESET_HOLD_MS 5000
+#define POLARITY_HOLD_MIN_MS 2000  // BOOT shuncha bosilsa rele qutbi almashadi (RESET_HOLD_MS dan oldin)
+#define POLARITY_HOLD_MAX_MS 4000

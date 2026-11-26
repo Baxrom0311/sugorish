@@ -47,15 +47,15 @@ def test_guest_ws_can_command():
 
 
 def test_command_rate_limit():
-    from app.api import devices
+    from app.services import ratelimit
 
-    devices._cmd_times.clear()
+    ratelimit.reset()
     with TestClient(app) as c:
         codes = [
             c.post("/api/devices/nodev/command", json={"target": "fill", "on": True}).status_code for _ in range(25)
         ]
         assert 429 in codes
-    devices._cmd_times.clear()  # boshqa testlarga ta'sir qilmasin
+    ratelimit.reset()  # boshqa testlarga ta'sir qilmasin
 
 
 def test_guest_does_not_see_device_ip():
@@ -123,3 +123,56 @@ def test_postgres_url_is_normalized():
     from app.core.config import Settings
 
     assert Settings(database_url="postgres://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+
+
+def test_ws_command_is_rate_limited_and_target_checked():
+    from app.services import ratelimit
+
+    ratelimit.reset()
+    with TestClient(app) as c, c.websocket_connect("/ws/live") as live:
+        live.receive_json()
+        live.send_json({"type": "cmd", "device_id": "nodev", "target": "bad", "on": True})
+        r = live.receive_json()
+        assert r["sent"] is False and r["error"] == "noma'lum nasos"
+        results = []
+        for _ in range(25):
+            live.send_json({"type": "cmd", "device_id": "nodev", "target": "fill", "on": True})
+            results.append(live.receive_json().get("error"))
+        assert "juda tez-tez" in results
+    ratelimit.reset()
+
+
+def test_reconnected_device_does_not_flip_offline():
+    with TestClient(app) as c, c.websocket_connect("/ws/live") as live:
+        live.receive_json()
+        with c.websocket_connect("/ws/device/dup?token=dev-token") as old:
+            old.receive_json()
+            assert live.receive_json()["online"] is True
+            with c.websocket_connect("/ws/device/dup?token=dev-token") as new:
+                new.receive_json()
+                assert live.receive_json()["online"] is True
+                old.close()
+                new.send_json(TELEMETRY)
+                # eski ulanish yopilgani "oflayn" xabarini bermasligi kerak: keyingi xabar telemetriya
+                assert live.receive_json()["type"] == "telemetry"
+
+
+def test_history_is_downsampled():
+    from datetime import timedelta
+
+    from sqlmodel import Session
+
+    from app.core.db import engine
+    from app.models import Device, ZoneReading, utcnow
+
+    with TestClient(app) as c:
+        now = utcnow()
+        with Session(engine) as s:
+            s.add(Device(id="hist", name="hist"))
+            s.flush()
+            for i in range(3000):  # 5 s oralig'ida ~4 soat
+                s.add(ZoneReading(device_id="hist", zone=1, ts=now - timedelta(seconds=5 * i), moisture=float(i % 10)))
+            s.commit()
+        pts = c.get("/api/devices/hist/history?minutes=300").json()
+        assert 0 < len(pts) <= 600 + 1
+        assert all(0 <= p["z1"] <= 9 for p in pts)

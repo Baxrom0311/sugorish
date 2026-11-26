@@ -60,11 +60,16 @@ class Hub:
 
     # --- qurilma tomoni ---
     def register(self, device_id: str, ws: WebSocket) -> None:
+        if device_id in self.devices:
+            log.warning("%s: yangi ulanish eskisini almashtirdi (bir xil ID bilan 2 ta qurilma?)", device_id)
         self.devices[device_id] = ws
 
-    def unregister(self, device_id: str, ws: WebSocket) -> None:
+    def unregister(self, device_id: str, ws: WebSocket) -> bool:
+        """True = shu ulanish haqiqatan ro'yxatdan chiqdi (qurilma qayta ulangan bo'lsa, False)."""
         if self.devices.get(device_id) is ws:
             del self.devices[device_id]
+            return True
+        return False
 
     def is_online(self, device_id: str) -> bool:
         return device_id in self.devices

@@ -1,6 +1,4 @@
-import time
-from collections import deque
-from datetime import timedelta
+from datetime import UTC, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import Session, col, select
@@ -9,7 +7,7 @@ from app.core import auth
 from app.core.db import get_session
 from app.models import Device, Reading, ZoneReading, iso, utcnow
 from app.schemas import CommandIn, DeviceConfig
-from app.services import store
+from app.services import ratelimit, store
 from app.services.hub import hub
 
 router = APIRouter(prefix="/devices", tags=["devices"])
@@ -52,29 +50,10 @@ async def put_config(device_id: str, cfg: DeviceConfig, session: Session = Depen
     return cfg
 
 
-_cmd_times: dict[str, deque[float]] = {}
-CMD_LIMIT = (
-    20  # bitta manzildan daqiqada ko'pi bilan shuncha buyruq (ommaviy ko'rgazma: nasosni "chaqnatib" yubormaslik uchun)
-)
-
-
-def _rate_ok(ip: str) -> bool:
-    now = time.monotonic()
-    q = _cmd_times.setdefault(ip, deque())
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= CMD_LIMIT:
-        return False
-    q.append(now)
-    if len(_cmd_times) > 2000:  # xotira himoyasi
-        _cmd_times.clear()
-    return True
-
-
 # Nasos tugmalari hamma uchun ochiq (ko'rgazma). Xavfsizlik qurilmaning o'zida: har nasosning ish vaqti cheklangan.
 @router.post("/{device_id}/command")
 async def command(device_id: str, cmd: CommandIn, request: Request):
-    if not _rate_ok(request.client.host if request.client else "?"):
+    if not ratelimit.command_ok(request.client.host if request.client else "?"):
         raise HTTPException(429, "Juda tez-tez bosildi, biroz kuting")
     cmd_id = await hub.send_command(device_id, cmd.target, cmd.on)
     if cmd_id is None:
@@ -82,25 +61,44 @@ async def command(device_id: str, cmd: CommandIn, request: Request):
     return {"id": cmd_id}
 
 
+HISTORY_MAX_POINTS = 600  # grafik uchun yetarli; 7 kunlik so'rov ham yuz minglab qator qaytarmaydi
+
+
 @router.get("/{device_id}/history")
 def history(device_id: str, minutes: int = 60, session: Session = Depends(get_session)):
-    """Zonalar namligi vaqt bo'yicha: [{ts, z1, z2, z3}]"""
-    since = utcnow() - timedelta(minutes=min(max(minutes, 1), 7 * 24 * 60))
+    """Zonalar namligi vaqt bo'yicha: [{ts, z1, z2, z3, p1, p2, p3}]. Uzun oraliq o'rtachalanadi."""
+    minutes = min(max(minutes, 1), 7 * 24 * 60)
+    since = utcnow() - timedelta(minutes=minutes)
+    bucket_s = max(1, minutes * 60 // HISTORY_MAX_POINTS)
     rows = session.exec(
         select(ZoneReading)
         .where(ZoneReading.device_id == device_id, ZoneReading.ts >= since)
         .order_by(col(ZoneReading.ts))
-    ).all()
-    points: dict[str, dict] = {}
+    )
+    # bucket -> {"ts", "sum": {zone: [yig'indi, soni]}, "pump": {zone: bool}}
+    buckets: dict[int, dict] = {}
     for r in rows:
-        p = points.setdefault(iso(r.ts), {"ts": iso(r.ts)})
-        p[f"z{r.zone}"] = r.moisture
-        p[f"p{r.zone}"] = r.pump_on
-    return list(points.values())
+        ts = r.ts.replace(tzinfo=UTC) if r.ts.tzinfo is None else r.ts
+        b = buckets.setdefault(int(ts.timestamp()) // bucket_s, {"ts": iso(ts), "sum": {}, "pump": {}})
+        if r.moisture is not None:
+            acc = b["sum"].setdefault(r.zone, [0.0, 0])
+            acc[0] += r.moisture
+            acc[1] += 1
+        b["pump"][r.zone] = b["pump"].get(r.zone, False) or r.pump_on
+    points = []
+    for b in buckets.values():
+        p = {"ts": b["ts"]}
+        for zone, pump in b["pump"].items():
+            acc = b["sum"].get(zone)
+            p[f"z{zone}"] = round(acc[0] / acc[1], 1) if acc else None
+            p[f"p{zone}"] = pump
+        points.append(p)
+    return points
 
 
 @router.get("/{device_id}/readings", response_model=list[Reading])
 def readings(device_id: str, limit: int = 100, session: Session = Depends(get_session)):
+    limit = min(max(limit, 1), 1000)
     q = select(Reading).where(Reading.device_id == device_id).order_by(col(Reading.ts).desc()).limit(limit)
     return session.exec(q).all()
 

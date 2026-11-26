@@ -16,6 +16,10 @@ engine = create_engine(
 
 def init_db() -> None:
     SQLModel.metadata.create_all(engine)
+    # create_all mavjud jadvallarga yangi indeks qo'shmaydi: eski bazalar uchun alohida yaratamiz
+    for table in SQLModel.metadata.sorted_tables:
+        for index in table.indexes:
+            index.create(engine, checkfirst=True)
 
 
 def get_session() -> Iterator[Session]:
